@@ -98,7 +98,7 @@ switch ($order){
     default :$order="id";  
 }
 ```
-**a、未使用框架时，可使用[github地址](https://www.gitignore.io/api/linux,macos,python,windows)提供的安全方法：**
+**a、未使用框架时，可使用[rhizobia](https://github.com/momosecurity/rhizobia_P.git)项目提供的安全方法：**
 ```
 //查询
 $result=$this->db->select()->from("table_name")->where("id","=",$id)->execute()->fetchAll();   
