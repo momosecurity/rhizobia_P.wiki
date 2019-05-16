@@ -397,50 +397,52 @@ if (isset($_GET["id"]) && isset($_GET["userId"])) {
 
 **安全方法：** 此类安全问题应校验上传文件大小、后缀、类型等是否符合要求：
 ```
-public function verifyUploadFile($file){
-        $data=array("flag"=>false,"info"=>"上传失败","ext"=>".jpg");
-        if(!isset($file) || empty($file) || count($file)==0){
-            return $data;
-        }
-        if (isset($file["error"]) && $file["error"] > 0) {
-            return $data;
-        }
-        $extension=substr(strrchr($file["name"], "."), 1);
-        if(!in_array($extension,array("jpg","gif","png"))){
-            $data["info"]="不允许的文件后缀";
-            return $data;
-        }
-        $size = $file["size"];
-        if ($size >= 5 * 1024 * 1024) {
-            $data["info"]="图片大小不符合要求";
-            return $data;
-        }
-        if($file["type"]!=="image/gif" && $file["type"]!== "image/jpeg" && $file["type"] !=="image/png"){
-            $data["info"]="文件格式不符合要求";
-            return $data;
-        }
-        $fileAttrs = getimagesize($file["tmp_name"]);
-        if(!$fileAttrs){
-            $data["info"]="文件格式不符合要求";
-            return $data;
-        }
-        $type = $fileAttrs["mime"];
-
-        if($type==="image/gif"){
-            $data["ext"]=".gif";
-            $data["info"]="上传成功";
-            $data["flag"]=true;
-        }elseif ($type==="image/jpeg"){
-            $data["ext"]=".jpg";
-            $data["info"]="上传成功";
-            $data["flag"]=true;
-        }elseif ($type==="image/png"){
-            $data["ext"]=".png";
-            $data["info"]="上传成功";
-            $data["flag"]=true;
-        }
+$config=array('limit'=>5 * 1024 * 1024,
+    'type'=>array(
+         "gif"=>"image/gif",
+         "jpg"=>"image/jpeg",
+         "png"=>"image/png")
+);
+$file = $_FILES["img"];
+...
+public function verifyUploadFile($file,$config){
+    $data=array('flag'=>false,'info'=>'上传失败！','ext'=>'');
+    if(!isset($file) || empty($file) || count($file)==0){
         return $data;
     }
+    if (isset($file["error"]) && $file["error"] > 0) {
+        return $data;
+    }
+    $extension=substr(strrchr($file['name'], '.'), 1);
+    if(!in_array($extension,array_keys($config['type']))){
+        $data['info']='不允许的文件后缀！';
+        return $data;
+    }
+    $size = $file["size"];
+    if ($size >= $config['limit']) {
+        $data['info']='图片大小不符合要求！';
+        return $data;
+    }
+    if(!in_array($file['type'],array_values($config['type']))){
+        $data['info']='不允许的文件格式！';
+        return $data;
+    }
+    $fileAttrs = getimagesize($file["tmp_name"]);
+    if(!$fileAttrs){
+        $data['info']='不允许的文件格式！';
+        return $data;
+    }
+    $type = $fileAttrs['mime'];
+    foreach($config['type'] as $key=> $value){
+        if($type===$value){
+            $data['ext']='.'.$key;
+            $data['info']='上传成功！';
+            $data['flag']=true;
+            break;
+        }
+    }
+    return $data;
+}
 ```
 根据校验结果，重新生成文件名并拼接获取的文件后缀，上传到文件服务器中。
 
