@@ -397,55 +397,20 @@ if (isset($_GET["id"]) && isset($_GET["userId"])) {
 
 **安全方法：** 此类安全问题应校验上传文件大小、后缀、类型等是否符合要求：
 ```
-$config=array('limit'=>5 * 1024 * 1024,
-    'type'=>array(
+$config=array('limit'=>5 * 1024 * 1024, //允许上传的文件最大大小
+    'type'=>array(                      //允许的上传文件后缀及MIME
          "gif"=>"image/gif",
          "jpg"=>"image/jpeg",
          "png"=>"image/png")
 );
-$file = $_FILES["img"];
-...
-public function verifyUploadFile($file,$config){
-    $data=array('flag'=>false,'info'=>'上传失败！','ext'=>'');
-    if(!isset($file) || empty($file) || count($file)==0){
-        return $data;
-    }
-    if (isset($file["error"]) && $file["error"] > 0) {
-        return $data;
-    }
-    $extension=substr(strrchr($file['name'], '.'), 1);
-    if(!in_array($extension,array_keys($config['type']))){
-        $data['info']='不允许的文件后缀！';
-        return $data;
-    }
-    $size = $file["size"];
-    if ($size >= $config['limit']) {
-        $data['info']='图片大小不符合要求！';
-        return $data;
-    }
-    if(!in_array($file['type'],array_values($config['type']))){
-        $data['info']='不允许的文件格式！';
-        return $data;
-    }
-    $fileAttrs = getimagesize($file["tmp_name"]);
-    if(!$fileAttrs){
-        $data['info']='不允许的文件格式！';
-        return $data;
-    }
-    $type = $fileAttrs['mime'];
-    foreach($config['type'] as $key=> $value){
-        if($type===$value){
-            $data['ext']='.'.$key;
-            $data['info']='上传成功！';
-            $data['flag']=true;
-            break;
-        }
-    }
-    return $data;
-}
-```
-根据校验结果，重新生成文件名并拼接获取的文件后缀，上传到文件服务器中。
 
+$file = $_FILES["file"];
+$data=$this->securityUtil->verifyUploadFile($file, $config);
+if($data['flag']!==true){
+    return; //上传失败 
+}
+//生成新的文件名拼接$data['ext']上传到文件服务器
+```
 ### <span id="jump18">2.18  本地文件包含</span>
 **安全方法：** 无法规避外界指定文件名时，应使用白名单处理：
 ```
